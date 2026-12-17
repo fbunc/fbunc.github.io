@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+    <meta charset="UTF-8">
+    
+    <title>Conway's Game of Life - Radial HSL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0a0f;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 8px 12px;
+            gap: 8px;
+        }
+
+        h1 {
+            color: #00bc8c;
+            margin: 0;
+            font-size: 1.2rem;
+            text-shadow: 0 0 20px rgba(0, 188, 140, 0.3);
+            text-align: center;
+            flex: 0 0 auto;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 300px;
+            display: flex;
+            background: #000;
+        }
+
+        .canvas-container {
+            border: 2px solid #333;
+            border-radius: 8px;
+            overflow: auto;
+            box-shadow: 0 0 30px rgba(0, 188, 140, 0.1);
+            flex: 1 1 auto;
+            display: flex;
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+            background-color: #000;
+            cursor: crosshair;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            margin: auto;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+
+        button {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #00bc8c;
+            border: 1px solid #00bc8c;
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #00bc8c;
+            color: #0a0a0f;
+            box-shadow: 0 0 15px rgba(0, 188, 140, 0.5);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.active {
+            background: #00bc8c;
+            color: #0a0a0f;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .speed-control label {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .toggle-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #888;
+            font-size: 14px;
+            user-select: none;
+            cursor: pointer;
+        }
+        .toggle-control input {
+            accent-color: #00bc8c;
+            cursor: pointer;
+        }
+        .toggle-control select {
+            background: #1a1a2e;
+            color: #00bc8c;
+            border: 1px solid #00bc8c;
+            border-radius: 4px;
+            padding: 4px 6px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        input[type="range"] {
+            width: 120px;
+            accent-color: #00bc8c;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #888;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+
+        .stats span {
+            color: #00bc8c;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .dialog {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #00bc8c;
+            border-radius: 12px;
+            padding: 30px 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 188, 140, 0.3);
+        }
+
+        .dialog h2 {
+            color: #00bc8c;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .dialog ul {
+            text-align: left;
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .dialog li {
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .dialog li:last-child {
+            border-bottom: none;
+        }
+
+        .dialog kbd {
+            background: #333;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #00bc8c;
+        }
+
+        .dialog .start-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 16px;
+        }
+
+        .mode-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #00bc8c;
+            pointer-events: none;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+        }
+
+        .res-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #888;
+            font-size: 13px;
+        }
+        .res-control input[type=number] {
+            background: #1a1a2e;
+            color: #00bc8c;
+            border: 1px solid #00bc8c;
+            border-radius: 4px;
+            padding: 3px 6px;
+            width: 70px;
+            font: inherit;
+        }
+        .res-control input[type=file] {
+            color: #888;
+            font-size: 12px;
+            max-width: 180px;
+        }
+        .res-control input[type=range] { width: 100px; }
+
+        .zoom-hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 4px;
+            background: rgba(0,0,0,.7);
+            border-radius: 4px;
+            padding: 4px;
+            z-index: 10;
+        }
+        .zoom-hud button {
+            padding: 4px 8px;
+            font-size: 12px;
+            background: #1a1a2e;
+        }
+        .zoom-hud .zoom-label {
+            color: #00bc8c;
+            font-size: 12px;
+            padding: 4px 6px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* Fullscreen styling: hide page chrome so canvas dominates */
+        .canvas-wrapper:fullscreen {
+            background: #000;
+            padding: 0;
+        }
+        .canvas-wrapper:fullscreen .canvas-container {
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        details.rules-help {
+            background: #11131a; border: 1px solid #2a2f3a; border-radius: 6px;
+            padding: 8px 12px; color: #c8d0d8; font-size: 12.5px; line-height: 1.5;
+            max-width: 1100px; margin: 0 auto;
+        }
+        details.rules-help > summary {
+            cursor: pointer; color: #ff79c6; font-weight: 600; font-size: 13px;
+            list-style: none; user-select: none;
+        }
+        details.rules-help > summary::before { content: '▸ '; }
+        details.rules-help[open] > summary::before { content: '▾ '; }
+        details.rules-help h4 { color: #ff79c6; margin: 10px 0 4px; font-size: 12.5px; }
+        details.rules-help code {
+            background: #1a1d26; color: #ffd479; padding: 1px 5px; border-radius: 3px;
+            font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px;
+        }
+        details.rules-help table { border-collapse: collapse; margin: 6px 0; font-size: 12px; }
+        details.rules-help th, details.rules-help td {
+            border: 1px solid #2a2f3a; padding: 3px 8px; text-align: left;
+        }
+        details.rules-help th { color: #ff79c6; background: #161922; }
+        details.rules-help ul { margin: 4px 0 4px 20px; }
+        details.rules-help .kbd {
+            background: #1a1d26; border: 1px solid #2a2f3a; border-bottom-width: 2px;
+            border-radius: 3px; padding: 0 5px; font-family: monospace; font-size: 11px;
+        }
+    </style>
+<link href="tools.css" rel="stylesheet">
+<link rel="stylesheet" href="vendor/katex.min.css"><script src="vendor/katex.min.js"></script><script src="vendor/auto-render.min.js"></script><link rel="stylesheet" href="math.css"><script src="math.js"></script></head>
+<body data-app="life">
+    <h1>🌈 Conway's Game of Life</h1>
+    
+    <div class="canvas-wrapper" id="canvasWrapper">
+        <div class="canvas-container" id="canvasContainer">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+        <div class="mode-indicator" id="modeIndicator">EDIT MODE</div>
+        <div class="zoom-hud">
+            <button id="zoomOutBtn" title="Zoom out (-)">−</button>
+            <span class="zoom-label" id="zoomLabel">100%</span>
+            <button id="zoomInBtn" title="Zoom in (+)">+</button>
+            <button id="zoomFitBtn" title="Fit to view (F)">Fit</button>
+            <button id="zoom1Btn" title="1:1 pixel (0)">1:1</button>
+            <button id="fullscreenBtn" title="Toggle fullscreen (⤢)">⤢</button>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="startBtn">▶ Start</button>
+        <button id="pauseBtn">⏸ Pause</button>
+        <button id="stepBtn">⏭ Step</button>
+        <button id="clearBtn">🗑 Clear</button>
+        <button id="randomBtn">🎲 Random</button>
+        <div class="speed-control">
+            <label>Speed:</label>
+            <input type="range" id="speedSlider" min="1" max="60" value="15">
+            <span id="speedValue">15</span> fps
+        </div>
+        <label class="toggle-control" title="How newborn cells choose their color">
+            🎨 Color:
+            <select id="colorMode">
+                <option value="position">position (field)</option>
+                <option value="birth">lock at birth</option>
+                <option value="inherit" selected>inherit from parents</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="controls">
+        <div class="res-control" title="Grid resolution. Larger grids are slower; above ~600² use Step rather than running.">
+            📐 Cols <input type="number" id="colsInput" min="10" max="1200" step="10" value="160">
+            × Rows <input type="number" id="rowsInput" min="10" max="1200" step="10" value="100">
+            · Cell <input type="range" id="cellSizeSlider" min="1" max="16" step="1" value="8">
+            <span id="cellSizeValue">8</span>px
+            <button id="applyResBtn" title="Apply resolution">Apply</button>
+        </div>
+        <div class="res-control" title="Load an image as the initial state. Bright pixels become alive; each alive cell inherits the image pixel's hue.">
+            🖼 Image <input type="file" id="imageInput" accept="image/*">
+            threshold
+            <input type="range" id="thresholdSlider" min="0" max="255" step="1" value="128">
+            <span id="thresholdValue">128</span>
+            <label class="toggle-control" style="gap:4px;" title="Invert brightness (dark pixels become alive)">
+                <input type="checkbox" id="invertToggle"> invert
+            </label>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div>Generation: <span id="genCount">0</span></div>
+        <div>Population: <span id="popCount">0</span></div>
+    </div>
+
+    <details class="rules-help">
+        <summary>📘 How the 2D rules work — click to expand</summary>
+
+        <h4>The neighborhood</h4>
+        <p>Every cell <code>(x,y)</code> in the rectangular grid has a <b>Moore neighborhood</b> of <b>8 neighbors</b>
+           (the 3×3 − 1 cells touching it). The grid wraps as a torus <i>T²</i> by default — the right edge
+           connects to the left, top to bottom.</p>
+
+        <h4>Conway's rule: <code>B3/S23</code></h4>
+        <p>For each cell, count its <i>n</i> live neighbors (0–8):</p>
+        <ul>
+            <li>If <b>dead</b> and <i>n</i> = 3 → <b>born</b> next step (the <code>B</code> set).</li>
+            <li>If <b>alive</b> and <i>n</i> ∈ {2, 3} → <b>survives</b> (the <code>S</code> set).</li>
+            <li>Otherwise → dead (loneliness if <i>n</i> &lt; 2, overcrowding if <i>n</i> &gt; 3).</li>
+        </ul>
+        <p>This single rule produces gliders, oscillators, still lifes, glider guns — Conway proved it Turing-complete.</p>
+
+        <table>
+            <tr><th><i>n</i></th><th>Dead → ?</th><th>Alive → ?</th></tr>
+            <tr><td>0–1</td><td>stays dead</td><td>dies (lonely)</td></tr>
+            <tr><td>2</td><td>stays dead</td><td><b>survives</b></td></tr>
+            <tr><td>3</td><td><b>born</b></td><td><b>survives</b></td></tr>
+            <tr><td>4–8</td><td>stays dead</td><td>dies (crowded)</td></tr>
+        </table>
+
+        <h4>Color rule (independent of life/death)</h4>
+        <p>Each live cell carries a <b>hue</b> ∈ [0°, 360°). The <b>Color</b> dropdown picks how newborns get colored:</p>
+        <ul>
+            <li><b>position (field)</b> — hue from <code>atan2(y−cy, x−cx)</code> (angle from grid center). The grid is a fixed colored field; cells just sample it on birth.</li>
+            <li><b>lock at birth</b> — newborn hue from its position, then frozen until death.</li>
+            <li><b>inherit from parents</b> (default) — newborn hue = <i>circular mean</i> of its 3 live parents: <code>atan2(Σ sin h, Σ cos h)</code>. Color advects with the discrete flow — gliders visibly carry their color.</li>
+        </ul>
+        <p>Survivors always keep their previous hue. Cells are fixed grid points; what "moves" is the birth/death pattern, and the inherit mode makes the color ride along that flow.</p>
+
+        <h4>Controls</h4>
+        <ul>
+            <li><span class="kbd">Left click</span> draw · <span class="kbd">Right click</span> erase · <span class="kbd">Wheel</span> zoom · <span class="kbd">Middle drag</span> pan</li>
+            <li><span class="kbd">Space</span> run/pause · <span class="kbd">S</span> step · <span class="kbd">R</span> random ·
+                <span class="kbd">C</span> clear · <span class="kbd">Enter</span> start · <span class="kbd">F</span> fit-zoom</li>
+            <li><b>Image</b> upload sets the initial state: pixels above <i>threshold</i> become alive, hue copied from the pixel.</li>
+        </ul>
+
+        <h4>Performance budget</h4>
+        <ul>
+            <li>≤ 600² — smooth animation</li>
+            <li>≥ 1200² — Step-only (hard cap)</li>
+        </ul>
+
+        <p style="margin-top:8px;color:#888;">Want 3D? Try the <b>Game of Life 3D</b> tab — same idea but with 26 neighbors and Bays' rule <code>B6/S5,6,7</code>.</p>
+    </details>
+
+    <!-- Instructions Overlay -->
+    <div class="overlay" id="overlay">
+        <div class="dialog">
+            <h2>🌈 Conway's Game of Life</h2>
+            <p style="color: #aaa; margin-bottom: 15px;">with Radial HSL Coloring</p>
+            <ul>
+                <li><kbd>Left Click</kbd> — Draw live cells</li>
+                <li><kbd>Right Click</kbd> — Erase cells</li>
+                <li><kbd>R</kbd> — Generate random pattern</li>
+                <li><kbd>Enter</kbd> — Start simulation</li>
+                <li><kbd>Space</kbd> — Pause / Resume</li>
+                <li><kbd>C</kbd> — Clear grid</li>
+                <li><kbd>S</kbd> — Step one generation</li>
+            </ul>
+            <button class="start-btn" id="dismissBtn">Click to Begin</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // Configuration
+        // ============================================
+        let CELL_SIZE = 8;
+        let ROWS = 100;
+        let COLS = 160;
+        const RANDOM_DENSITY = 0.1;
+        const MAX_CELLS = 1200 * 1200; // safety cap
+
+        // ============================================
+        // State
+        // ============================================
+        let grid = [];
+        let colorGrid = []; // hue (0..360) for each cell, NaN if dead
+        let isRunning = false;
+        let generation = 0;
+        let fps = 15;
+        let lastFrameTime = 0;
+        let animationId = null;
+        let isDrawing = false;
+        let drawMode = 1; // 1 = alive, 0 = dead
+        let colorMode = 'inherit'; // 'position' | 'birth' | 'inherit'
+        let zoom = 1; // CSS display scale, independent from CELL_SIZE (logical resolution)
+
+        // ============================================
+        // DOM Elements
+        // ============================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('overlay');
+        const modeIndicator = document.getElementById('modeIndicator');
+        const genCountEl = document.getElementById('genCount');
+        const popCountEl = document.getElementById('popCount');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stepBtn = document.getElementById('stepBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const dismissBtn = document.getElementById('dismissBtn');
+        const lockColorToggle = document.getElementById('colorMode');
+        const colsInput = document.getElementById('colsInput');
+        const rowsInput = document.getElementById('rowsInput');
+        const cellSizeSlider = document.getElementById('cellSizeSlider');
+        const cellSizeValue = document.getElementById('cellSizeValue');
+        const applyResBtn = document.getElementById('applyResBtn');
+        const imageInput = document.getElementById('imageInput');
+        const thresholdSlider = document.getElementById('thresholdSlider');
+        const thresholdValue = document.getElementById('thresholdValue');
+        const invertToggle = document.getElementById('invertToggle');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const canvasContainer = document.getElementById('canvasContainer');
+        const zoomInBtn = document.getElementById('zoomInBtn');
+        const zoomOutBtn = document.getElementById('zoomOutBtn');
+        const zoomFitBtn = document.getElementById('zoomFitBtn');
+        const zoom1Btn = document.getElementById('zoom1Btn');
+        const zoomLabel = document.getElementById('zoomLabel');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+        // ============================================
+        // Initialize
+        // ============================================
+        function init() {
+            canvas.width = COLS * CELL_SIZE;
+            canvas.height = ROWS * CELL_SIZE;
+            
+            // Initialize empty grid
+            grid = Array.from({ length: ROWS }, () => 
+                Array.from({ length: COLS }, () => 0)
+            );
+            colorGrid = Array.from({ length: ROWS }, () =>
+                Array.from({ length: COLS }, () => NaN)
+            );
+
+            applyZoom();
+            render();
+            updateStats();
+        }
+
+        // Auto-fit semantics: while autoFit === true, any container resize
+        // re-fits the canvas to the visible area. The first interactive zoom
+        // (+/-, wheel, 1:1) clears the flag so we don't undo the user; the
+        // "Fit" button re-asserts it.
+        let autoFit = true;
+
+        function applyZoom() {
+            canvas.style.width  = (canvas.width  * zoom) + 'px';
+            canvas.style.height = (canvas.height * zoom) + 'px';
+            if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+        }
+        function setZoom(z, cx, cy) {
+            // cx, cy: optional pivot in container-client coords to keep fixed.
+            const oldZoom = zoom;
+            zoom = Math.max(0.05, Math.min(16, z));
+            if (cx !== undefined && oldZoom > 0) {
+                const sx = canvasContainer.scrollLeft;
+                const sy = canvasContainer.scrollTop;
+                const rect = canvasContainer.getBoundingClientRect();
+                const mx = (cx - rect.left) + sx;
+                const my = (cy - rect.top)  + sy;
+                const ratio = zoom / oldZoom;
+                applyZoom();
+                canvasContainer.scrollLeft = mx * ratio - (cx - rect.left);
+                canvasContainer.scrollTop  = my * ratio - (cy - rect.top);
+            } else {
+                applyZoom();
+            }
+        }
+        // User-initiated zoom: same as setZoom but exits auto-fit mode so
+        // subsequent container resizes don't override the choice.
+        function userZoom(z, cx, cy) { autoFit = false; setZoom(z, cx, cy); }
+
+        function fitZoom() {
+            const rect = canvasContainer.getBoundingClientRect();
+            // If we don't have layout yet (iframes / hidden tabs), skip — the
+            // ResizeObserver will fire fitZoom again once dimensions arrive.
+            if (rect.width < 4 || rect.height < 4) return;
+            const pad = 4;
+            const fx = (rect.width  - pad) / canvas.width;
+            const fy = (rect.height - pad) / canvas.height;
+            const z = Math.max(0.05, Math.min(fx, fy));
+            // Don't flip the autoFit flag — fitZoom is the auto-fit code path.
+            setZoom(z);
+            canvasContainer.scrollLeft = 0;
+            canvasContainer.scrollTop  = 0;
+        }
+
+        function resize(newCols, newRows, newCell) {
+            stop();
+            const cols = Math.max(10, Math.min(1200, newCols | 0));
+            const rows = Math.max(10, Math.min(1200, newRows | 0));
+            if (cols * rows > MAX_CELLS) {
+                alert(`Too large: ${cols}×${rows} = ${cols*rows} cells (cap ${MAX_CELLS}).`);
+                return;
+            }
+            COLS = cols; ROWS = rows;
+            CELL_SIZE = Math.max(1, Math.min(16, newCell | 0));
+            cellSizeValue.textContent = CELL_SIZE;
+            colsInput.value = COLS;
+            rowsInput.value = ROWS;
+            cellSizeSlider.value = CELL_SIZE;
+            generation = 0;
+            init();
+        }
+
+        function loadImageFile(file) {
+            if (!file) return;
+            const img = new Image();
+            img.onload = () => {
+                // Resample image into an offscreen canvas sized to current grid
+                const off = document.createElement('canvas');
+                off.width = COLS;
+                off.height = ROWS;
+                const octx = off.getContext('2d');
+                octx.imageSmoothingEnabled = true;
+                // Fit-contain: preserve aspect, letterbox
+                const scale = Math.min(COLS / img.width, ROWS / img.height);
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+                const ox = Math.floor((COLS - w) / 2);
+                const oy = Math.floor((ROWS - h) / 2);
+                octx.fillStyle = '#000';
+                octx.fillRect(0, 0, COLS, ROWS);
+                octx.drawImage(img, ox, oy, w, h);
+
+                const data = octx.getImageData(0, 0, COLS, ROWS).data;
+                const threshold = parseInt(thresholdSlider.value, 10);
+                const invert = invertToggle.checked;
+
+                for (let i = 0; i < ROWS; i++) {
+                    for (let j = 0; j < COLS; j++) {
+                        const k = (i * COLS + j) * 4;
+                        const r = data[k], g = data[k+1], b = data[k+2];
+                        // Luminance (Rec. 601)
+                        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                        const alive = invert ? (lum <= threshold) : (lum > threshold);
+                        if (alive) {
+                            grid[i][j] = 1;
+                            colorGrid[i][j] = rgbToHue(r, g, b);
+                        } else {
+                            grid[i][j] = 0;
+                            colorGrid[i][j] = NaN;
+                        }
+                    }
+                }
+                generation = 0;
+                render();
+                updateStats();
+            };
+            img.onerror = () => alert('Could not load image.');
+            img.src = URL.createObjectURL(file);
+        }
+
+        function rgbToHue(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const d = max - min;
+            if (d === 0) return 0;
+            let h;
+            if (max === r)      h = ((g - b) / d) % 6;
+            else if (max === g) h = (b - r) / d + 2;
+            else                h = (r - g) / d + 4;
+            h *= 60;
+            if (h < 0) h += 360;
+            return h;
+        }
+
+        // ============================================
+        // HSL Color from Position
+        // ============================================
+        function getHueForCell(row, col) {
+            const x = col * CELL_SIZE + CELL_SIZE / 2;
+            const y = row * CELL_SIZE + CELL_SIZE / 2;
+            const dx = x - canvas.width / 2;
+            const dy = y - canvas.height / 2;
+            const angle = Math.atan2(dy, dx);
+            return ((angle * 180 / Math.PI) + 180) % 360;
+        }
+
+        function getColorForPosition(x, y) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            const dx = x - centerX;
+            const dy = y - centerY;
+            
+            // Calculate angle in radians, then convert to degrees
+            const angle = Math.atan2(dy, dx);
+            const hue = ((angle * 180 / Math.PI) + 180) % 360;
+            
+            return `hsl(${hue}, 100%, 50%)`;
+        }
+
+        // ============================================
+        // Rendering
+        // ============================================
+        function render() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw live cells
+            for (let i = 0; i < ROWS; i++) {
+                for (let j = 0; j < COLS; j++) {
+                    if (grid[i][j] === 1) {
+                        const x = j * CELL_SIZE;
+                        const y = i * CELL_SIZE;
+
+                        let hue;
+                        if (colorMode === 'position' || Number.isNaN(colorGrid[i][j])) {
+                            hue = getHueForCell(i, j);
+                        } else {
+                            hue = colorGrid[i][j];
+                        }
+                        ctx.fillStyle = `hsl(${hue}, 100%, 50%)`;
+                        ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+                    }
+                }
+            }
+        }
+
+        // ============================================
+        // Conway's Game of Life Logic
+        // ============================================
+        function countNeighbors(row, col) {
+            let count = 0;
+            for (let di = -1; di <= 1; di++) {
+                for (let dj = -1; dj <= 1; dj++) {
+                    if (di === 0 && dj === 0) continue;
+                    
+                    const ni = row + di;
+                    const nj = col + dj;
+                    
+                    if (ni >= 0 && ni < ROWS && nj >= 0 && nj < COLS) {
+                        count += grid[ni][nj];
+                    }
+                }
+            }
+            return count;
+        }
+
+        // Circular mean of hues of live neighbors (hues in degrees, 0..360).
+        // Returns NaN if no live neighbor has a defined hue.
+        function inheritedHue(row, col) {
+            let sx = 0, sy = 0, k = 0;
+            for (let di = -1; di <= 1; di++) {
+                for (let dj = -1; dj <= 1; dj++) {
+                    if (di === 0 && dj === 0) continue;
+                    const ni = row + di, nj = col + dj;
+                    if (ni < 0 || ni >= ROWS || nj < 0 || nj >= COLS) continue;
+                    if (grid[ni][nj] !== 1) continue;
+                    const h = Number.isNaN(colorGrid[ni][nj])
+                        ? getHueForCell(ni, nj)
+                        : colorGrid[ni][nj];
+                    const a = h * Math.PI / 180;
+                    sx += Math.cos(a);
+                    sy += Math.sin(a);
+                    k++;
+                }
+            }
+            if (k === 0) return NaN;
+            let deg = Math.atan2(sy, sx) * 180 / Math.PI;
+            if (deg < 0) deg += 360;
+            return deg;
+        }
+
+        function nextGeneration() {
+            const newGrid = Array.from({ length: ROWS }, () => 
+                Array.from({ length: COLS }, () => 0)
+            );
+            const newColorGrid = Array.from({ length: ROWS }, () =>
+                Array.from({ length: COLS }, () => NaN)
+            );
+
+            for (let i = 0; i < ROWS; i++) {
+                for (let j = 0; j < COLS; j++) {
+                    const neighbors = countNeighbors(i, j);
+                    const alive = grid[i][j] === 1;
+
+                    if (alive) {
+                        // Survival: 2 or 3 neighbors
+                        if (neighbors === 2 || neighbors === 3) {
+                            newGrid[i][j] = 1;
+                            // Carry the birth color forward for surviving cells
+                            newColorGrid[i][j] = Number.isNaN(colorGrid[i][j])
+                                ? getHueForCell(i, j)
+                                : colorGrid[i][j];
+                        }
+                    } else {
+                        // Reproduction: exactly 3 neighbors
+                        if (neighbors === 3) {
+                            newGrid[i][j] = 1;
+                            // Newborn color:
+                            //   'inherit' -> circular mean of the 3 live parents' hues
+                            //   otherwise -> sampled from current position
+                            if (colorMode === 'inherit') {
+                                const h = inheritedHue(i, j);
+                                newColorGrid[i][j] = Number.isNaN(h)
+                                    ? getHueForCell(i, j)
+                                    : h;
+                            } else {
+                                newColorGrid[i][j] = getHueForCell(i, j);
+                            }
+                        }
+                    }
+                }
+            }
+
+            grid = newGrid;
+            colorGrid = newColorGrid;
+            generation++;
+        }
+
+        // ============================================
+        // Animation Loop
+        // ============================================
+        function gameLoop(currentTime) {
+            if (!isRunning) return;
+
+            animationId = requestAnimationFrame(gameLoop);
+
+            const frameDelay = 1000 / fps;
+            const elapsed = currentTime - lastFrameTime;
+
+            if (elapsed >= frameDelay) {
+                lastFrameTime = currentTime - (elapsed % frameDelay);
+                nextGeneration();
+                render();
+                updateStats();
+            }
+        }
+
+        // ============================================
+        // Controls
+        // ============================================
+        function start() {
+            if (!isRunning) {
+                isRunning = true;
+                modeIndicator.textContent = 'RUNNING';
+                modeIndicator.style.color = '#ff6b6b';
+                lastFrameTime = performance.now();
+                animationId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function pause() {
+            isRunning = false;
+            modeIndicator.textContent = 'PAUSED';
+            modeIndicator.style.color = '#ffd93d';
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+
+        function stop() {
+            isRunning = false;
+            modeIndicator.textContent = 'EDIT MODE';
+            modeIndicator.style.color = '#00bc8c';
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+
+        function step() {
+            if (!isRunning) {
+                nextGeneration();
+                render();
+                updateStats();
+            }
+        }
+
+        function clear() {
+            stop();
+            grid = Array.from({ length: ROWS }, () => 
+                Array.from({ length: COLS }, () => 0)
+            );
+            colorGrid = Array.from({ length: ROWS }, () =>
+                Array.from({ length: COLS }, () => NaN)
+            );
+            generation = 0;
+            render();
+            updateStats();
+        }
+
+        function randomize() {
+            if (!isRunning) {
+                grid = Array.from({ length: ROWS }, () => 
+                    Array.from({ length: COLS }, () => 
+                        Math.random() < RANDOM_DENSITY ? 1 : 0
+                    )
+                );
+                colorGrid = Array.from({ length: ROWS }, (_, i) =>
+                    Array.from({ length: COLS }, (_, j) =>
+                        grid[i][j] === 1 ? getHueForCell(i, j) : NaN
+                    )
+                );
+                generation = 0;
+                render();
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            genCountEl.textContent = generation;
+            let population = 0;
+            for (let i = 0; i < ROWS; i++) {
+                for (let j = 0; j < COLS; j++) {
+                    population += grid[i][j];
+                }
+            }
+            popCountEl.textContent = population;
+        }
+
+        // ============================================
+        // Mouse Interaction
+        // ============================================
+        function getCellFromMouse(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width  / rect.width);
+            const y = (e.clientY - rect.top)  * (canvas.height / rect.height);
+
+            const col = Math.floor(x / CELL_SIZE);
+            const row = Math.floor(y / CELL_SIZE);
+
+            return { row, col };
+        }
+
+        function setCell(row, col, value) {
+            if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+                grid[row][col] = value;
+                if (value === 1) {
+                    // Only set a birth color if the cell wasn't already alive
+                    if (Number.isNaN(colorGrid[row][col])) {
+                        colorGrid[row][col] = getHueForCell(row, col);
+                    }
+                } else {
+                    colorGrid[row][col] = NaN;
+                }
+                render();
+                updateStats();
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (isRunning) return;
+            
+            e.preventDefault();
+            isDrawing = true;
+            drawMode = e.button === 0 ? 1 : 0; // Left = alive, Right = dead
+            
+            const { row, col } = getCellFromMouse(e);
+            setCell(row, col, drawMode);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing || isRunning) return;
+            
+            const { row, col } = getCellFromMouse(e);
+            setCell(row, col, drawMode);
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDrawing = false;
+        });
+
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+
+        // ============================================
+        // Keyboard Shortcuts
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (overlay.classList.contains('hidden')) {
+                switch (e.key.toLowerCase()) {
+                    case 'enter':
+                        start();
+                        break;
+                    case ' ':
+                        e.preventDefault();
+                        if (isRunning) pause();
+                        else start();
+                        break;
+                    case 'c':
+                        clear();
+                        break;
+                    case 'r':
+                        randomize();
+                        break;
+                    case 's':
+                        step();
+                        break;
+                }
+            } else {
+                // Dismiss overlay on any key
+                overlay.classList.add('hidden');
+            }
+        });
+
+        // ============================================
+        // Button Events
+        // ============================================
+        startBtn.addEventListener('click', start);
+        pauseBtn.addEventListener('click', pause);
+        stepBtn.addEventListener('click', step);
+        clearBtn.addEventListener('click', clear);
+        randomBtn.addEventListener('click', randomize);
+        dismissBtn.addEventListener('click', () => {
+            overlay.classList.add('hidden');
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            fps = parseInt(e.target.value);
+            speedValue.textContent = fps;
+        });
+
+        lockColorToggle.addEventListener('change', (e) => {
+            colorMode = e.target.value;
+            render();
+        });
+
+        cellSizeSlider.addEventListener('input', (e) => {
+            cellSizeValue.textContent = e.target.value;
+        });
+        applyResBtn.addEventListener('click', () => {
+            resize(
+                parseInt(colsInput.value, 10),
+                parseInt(rowsInput.value, 10),
+                parseInt(cellSizeSlider.value, 10)
+            );
+            requestAnimationFrame(fitZoom);
+        });
+        thresholdSlider.addEventListener('input', (e) => {
+            thresholdValue.textContent = e.target.value;
+        });
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) loadImageFile(file);
+        });
+
+        // Zoom buttons — these are user actions, so they exit auto-fit mode.
+        // The "Fit" button re-enters auto-fit so resizes keep fitting.
+        zoomInBtn.addEventListener('click',  () => userZoom(zoom * 1.25));
+        zoomOutBtn.addEventListener('click', () => userZoom(zoom / 1.25));
+        zoom1Btn.addEventListener('click',   () => userZoom(1));
+        zoomFitBtn.addEventListener('click', () => { autoFit = true; fitZoom(); });
+
+        // Wheel-zoom on the canvas container (Ctrl/Cmd+wheel, or plain wheel when Shift held)
+        canvasContainer.addEventListener('wheel', (e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) {
+                e.preventDefault();
+                const factor = Math.exp(-e.deltaY * 0.0015);
+                userZoom(zoom * factor, e.clientX, e.clientY);
+            }
+        }, { passive: false });
+
+        // Middle-mouse pan
+        let panning = false, panStartX = 0, panStartY = 0, panScrollX = 0, panScrollY = 0;
+        canvasContainer.addEventListener('mousedown', (e) => {
+            if (e.button === 1) {
+                e.preventDefault();
+                panning = true;
+                panStartX = e.clientX; panStartY = e.clientY;
+                panScrollX = canvasContainer.scrollLeft;
+                panScrollY = canvasContainer.scrollTop;
+                canvasContainer.style.cursor = 'grabbing';
+            }
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!panning) return;
+            canvasContainer.scrollLeft = panScrollX - (e.clientX - panStartX);
+            canvasContainer.scrollTop  = panScrollY - (e.clientY - panStartY);
+        });
+        window.addEventListener('mouseup', (e) => {
+            if (panning && e.button === 1) {
+                panning = false;
+                canvasContainer.style.cursor = '';
+            }
+        });
+
+        // Fullscreen
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                canvasWrapper.requestFullscreen && canvasWrapper.requestFullscreen();
+            } else {
+                document.exitFullscreen && document.exitFullscreen();
+            }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            // Re-fit when entering/leaving fullscreen
+            requestAnimationFrame(fitZoom);
+        });
+
+        // Keyboard: +/-/0/F for zoom/fullscreen
+        document.addEventListener('keydown', (e) => {
+            if (!overlay.classList.contains('hidden')) return;
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+            switch (e.key) {
+                case '+': case '=': userZoom(zoom * 1.25); break;
+                case '-': case '_': userZoom(zoom / 1.25); break;
+                case '0':           userZoom(1); break;
+                case 'f': case 'F':
+                    if (!document.fullscreenElement) canvasWrapper.requestFullscreen && canvasWrapper.requestFullscreen();
+                    else document.exitFullscreen && document.exitFullscreen();
+                    break;
+            }
+        });
+
+        // Auto-fit on container resize (handles iframe layout finalization,
+        // window resize, fullscreen toggle, sidebar collapse, etc.) until the
+        // user takes a manual zoom action.
+        const resizeObserver = new ResizeObserver(() => {
+            if (autoFit) fitZoom();
+        });
+        resizeObserver.observe(canvasContainer);
+        // Window resize re-asserts auto-fit — feels right because page is full-screen.
+        window.addEventListener('resize', () => { if (autoFit) fitZoom(); });
+
+        // ============================================
+        // Start
+        // ============================================
+        init();
+        requestAnimationFrame(fitZoom);
+    </script>
+<script src="tools-ui.js"></script><script src="life-ui.js"></script></body>
+</html>

@@ -1,0 +1,39 @@
+
+/* Math is allowed to scroll within its own measure on narrow screens. */
+.katex{color:inherit;font-size:1.1em;text-indent:0;text-transform:none;letter-spacing:0;white-space:normal;overflow-wrap:normal}
+.katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.48em 0}
+.katex-display>.katex{min-width:100%;width:max-content}
+.math-line{overflow:auto;max-width:100%;padding:4px 1px}
+.math-line>.katex{display:inline-block;white-space:nowrap}
+#math{font:14px/1.55 Inter,sans-serif;white-space:normal}
+.math-buttons{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;align-items:baseline}
+#compareStud{color:#bae7ff;font-size:12px}
+#dialog dd.inspect-equations{min-width:0;grid-column:1/-1;text-align:left;padding:10px;background:#0b0d0f;border-radius:7px;font-size:13px}
+#inspect dl,.saveModal dl{grid-template-columns:max-content minmax(0,1fr)}
+#article .reader-note,.math-problem,.reader-note{font:13px/1.6 Inter,sans-serif;padding:10px 14px;background:#241f19;color:#ffe0ad;border-left:2px solid #ffbd7a;margin:15px 0}
+#article pre:has(.katex){font-family:inherit;white-space:pre;overflow:auto}
+#article :is(table,pre){max-width:100%;overflow:auto;display:block}
+#article table td{white-space:nowrap}
+#article :is(p,li,h1,h2,h3,h4,td)>.katex:not(.katex-display>.katex){display:inline-block;max-width:100%;vertical-align:middle;overflow-x:auto;overflow-y:hidden;padding-block:.16em}
+#article .katex-display{margin:1em 0}
+#dialog.study-dialog{width:min(1100px,96vw);max-height:95dvh}
+.study-controls,.study-legend,.study-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.study-controls .switcher{overflow:auto}
+.study-controls .switcher button{padding:6px 12px}
+.study-legend{margin-top:14px;font-size:15px}
+.study-legend .katex{max-width:100%;overflow:auto;padding:4px 0}
+#studyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#studyGrid.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#studyGrid.cols1{grid-template-columns:1fr}
+#studyGrid section{background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.study-title{padding:10px 14px;font-size:15px}
+.study-title span{font-size:11px;color:#afb5bf}
+.study-title button{font-size:12px;color:var(--accent)}
+#studyGrid canvas{display:block;width:100%;height:clamp(185px,27vh,310px);touch-action:none;cursor:grab}
+#studyGrid:is(.cols1,.cols3) canvas{height:clamp(240px,46vh,530px)}
+@media(max-width:760px){
+#studyGrid,#studyGrid.cols3{grid-template-columns:minmax(0,1fr)}
+#studyGrid:is(.cols1,.cols3) canvas{height:300px}
+.study-controls .switcher button{padding:6px 7px}
+.study-legend{font-size:13px}
+}

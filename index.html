@@ -4,6 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>fbunc — Prime Geometry</title>
+<script>
+  // Keep /index.html and the original tab bookmarks available.
+  if (location.pathname.endsWith('/') && !/^#(curve|factor|life|life3d|midi|docs)$/.test(location.hash)) {
+    location.replace('CurveExplorer.html' + location.search + location.hash);
+  }
+</script>
 <style>
   :root {
     --bg-0: #050608;
@@ -245,6 +251,7 @@
 
 <footer>
   <span>Direct links:
+    <a href="CurveExplorer.html">Tau Playground</a> ·
     <a href="StartHere.html">StartHere.html</a> ·
     <a href="FactorizationIn2D.html">FactorizationIn2D.html</a> ·
     <a href="game_of_life_radial.html">game_of_life_radial.html</a> ·

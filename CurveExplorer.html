@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+<title>Tau · Curve Explorer</title>
+<link rel="icon" href="tau/orbit.svg">
+<link rel="stylesheet" href="tau/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="tau/vendor/katex.min.css">
+<link rel="stylesheet" href="tau/explorer.css">
+<link rel="stylesheet" href="tau/math.css"><link rel="stylesheet" href="tau/editions.css">
+</head>
+<body>
+<header id="mast">
+  <div class="brand"><img src="tau/orbit.svg" alt="" width="33" height="33">TAU</div>
+  <nav id="suite" aria-label="Research tools">
+    <button data-tool="explore" class="selected" data-icon="orbit">Explorer</button>
+    <button data-tool="periodic">Periodic table</button><button data-tool="mse">MSE studies</button><button data-tool="walk">Big Drum</button><button data-tool="factor">Factorization</button><button data-tool="life">Life 2D</button><button data-tool="life3d">Life 3D</button>
+    <button data-tool="midi">MIDI Playground</button><button data-tool="docs">Math Docs</button>
+  </nav>
+  <div class="headActions"><a href="index.html" target="_blank" rel="noopener" data-icon="external" id="original">Original</a><button class="solid" id="table" data-icon="grid">Library</button></div>
+</header>
+<section id="periodic" class="new-page" hidden></section><section id="mse" class="new-page" hidden></section><section id="walk" class="new-page" hidden></section><div id="tools" hidden></div>
+<main id="workspace">
+ <aside class="control-panel" id="settings" aria-label="Curve controls">
+  <div class="paneltop">
+    <div class="sectionline"><h1>Curve Explorer</h1><button data-icon="sliders" class="square" id="collapse" title="Hide controls" aria-label="Hide controls"></button></div>
+    <div class="switcher" id="tabs">
+      <button data-page="model" class="selected">Sequence</button><button data-page="symmetry">Symmetry</button><button data-page="style">Display</button>
+    </div>
+  </div>
+  <div id="fields">
+   <section id="model">
+    <label class="eyebrow" for="family">Generator</label>
+    <select id="family" class="form-select"><option value="bounded">Bounded orbit</option><option value="atlas">Tau · stepped radius</option><option value="User's Formulas">User’s formulas</option><option value="Inspirational Formulas">Inspirational formulas</option><option value="Compass Numbers">Compass numbers</option><option value="Factorization in 2D">Factorization in 2D</option></select>
+    <div id="equations"><div id="math"></div><div class="math-buttons"><button id="theory" data-icon="book">Read source</button><button id="compareStud" type="button" data-icon="grid">Compare plots</button></div></div>
+    <div id="params" class="fieldhead"><span class="eyebrow">Parameters</span><button id="revert" data-icon="undo">Reset</button></div>
+            <div class="input-group-slider">
+            <label for="num-points-slider">Points · N</label>
+            <input type="range" class="form-range" id="num-points-slider" min="1" max="10000" step="1">
+            <input type="number" id="num-points-input" min="1" max="10000" step="1">
+        </div>
+        <div class="input-group-slider">
+            <label for="start-index-input">Start index · n</label>
+            <input type="number" id="start-index-input" min="0" value="0" step="1">
+        </div>
+
+    <div id="user-formula-sliders">
+     <div id="period-field">            <div class="input-group-slider">
+                <label for="to-period-slider">Period · T₀</label>
+                <input type="range" class="form-range" id="to-period-slider" min="0.1" max="50.0" step="0.01">
+                <input type="text" id="to-period-input" placeholder="e.g. 1.618, phi, pi, sqrt2">
+            </div>
+            <div class="d-flex gap-1 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="main-to-phi-btn">φ</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="main-to-pi-btn">π</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="main-to-sqrt2-btn">√2</button>
+            </div>
+<details id="fraction"><summary>Enter a fraction</summary>            <div class="mb-2">
+                <label>Fraction · T / Tₛ</label>
+                <div class="d-flex gap-1 align-items-center">
+                    <input type="number" id="t-numerator-input" class="form-control form-control-sm" placeholder="T" step="any">
+                    <span>/</span>
+                    <input type="number" id="t-denominator-input" class="form-control form-control-sm" placeholder="T_s" step="any">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="apply-fraction-btn">Apply</button>
+                </div>
+            </div>
+</details></div>
+     <div id="step-field">            <div class="input-group-slider">
+                <label for="mr-update-slider">Radius step · M</label>
+                <input type="range" class="form-range" id="mr-update-slider" min="1" max="50" step="1">
+                <input type="number" id="mr-update-input" min="1" max="50" step="1">
+            </div>
+            <div class="input-group-slider">
+                <label for="delta-r-slider">Increment · Δr</label>
+                <input type="range" class="form-range" id="delta-r-slider" min="0.01" max="1.0" step="0.01">
+                <input type="number" id="delta-r-input" step="any">
+            </div>
+</div>
+     <div id="custom-field">            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="use-custom-function-check">
+                <label class="form-check-label" for="use-custom-function-check">Custom expression for Zₙ</label>
+            </div>
+            <div id="custom-function-inputs" style="display: none;">
+                <div class="mb-2">
+                    <label>Function for Z_n (use n as variable):</label>
+                    <textarea id="custom-zn-function" class="form-control form-control-sm" rows="2" placeholder="e.g., n * np.exp(1j * n / 7)"></textarea>
+                    <small class="text-muted">Available: n, np.sin, np.cos, np.exp, np.sqrt, np.log, np.abs, 1j, s_n(n), s_dot_n(n), s_ddot_n(n)</small>
+                </div>
+                <div class="mb-2">
+                    <label>Or use polar coordinates</label>
+                    <input type="text" id="custom-r-function" class="form-control form-control-sm mb-1" placeholder="r(n) e.g., n * 0.1">
+                    <input type="text" id="custom-theta-function" class="form-control form-control-sm" placeholder="theta(n) e.g., 2 * np.pi * n / 13">
+                </div>
+                <div class="mb-2">
+                     <label>Optional: w_n (Z-axis height):</label>
+                     <input type="text" id="custom-wn-function" class="form-control form-control-sm" placeholder="e.g., np.log(n) or s_n(n).real">
+                </div>
+                <button type="button" class="btn btn-sm btn-primary w-100" id="apply-custom-function-btn">Apply Custom Function</button>
+            </div>
+</div>
+     <button id="unlock" class="subtle" data-icon="edit">Edit equations</button>
+    </div>
+            <div id="insp-formula-sliders" style="display: none;">
+            <div class="input-group-slider">
+                <label for="d-dim-slider">Dimension · D</label>
+                <input type="range" class="form-range" id="d-dim-slider" min="0.1" max="10.0" step="0.1">
+                <input type="number" id="d-dim-input" step="any">
+            </div>
+        </div>
+<div id="legacy-radio">        <div>
+            <label>Formula Set:</label>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="formulaSetRadio" id="formulaSetUser" value="User's Formulas" checked>
+                <label class="form-check-label" for="formulaSetUser">User's Formulas</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="formulaSetRadio" id="formulaSetInsp" value="Inspirational Formulas">
+                <label class="form-check-label" for="formulaSetInsp">Inspirational Formulas</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="formulaSetRadio" id="formulaSetCompass" value="Compass Numbers">
+                <label class="form-check-label" for="formulaSetCompass">Compass Numbers</label>
+            </div>
+            <div id="compass-options" style="display: none; margin-left: 20px; margin-top: 5px;">
+                <label for="compass-filter-select">Filter Type:</label>
+                <select id="compass-filter-select" class="form-select form-select-sm">
+                    <option value="unfiltered">Unfiltered (Raw Atlas)</option>
+                    <option value="filter1">Filter 1 (Weighted)</option>
+                    <option value="filter2">Filter 2 (Powers of 2)</option>
+                    <option value="generic">Generic Filter</option>
+                </select>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="formulaSetRadio" id="formulaSetFactorization" value="Factorization in 2D">
+                <label class="form-check-label" for="formulaSetFactorization">Factorization in 2D</label>
+            </div>
+            <div id="factorization-options" style="display: none; margin-left: 20px; margin-top: 5px;">
+                <label for="factorization-type-select">Function Type:</label>
+                <select id="factorization-type-select" class="form-select form-select-sm mb-2">
+                    <option value="s_n" selected>Multiplicity</option>
+                    <option value="s_dot_n">Distinct primes</option>
+                    <option value="s_ddot_n">Prime powers</option>
+                </select>
+                <label for="factorization-custom-wn-input">Custom w_n (value or expression in n):</label>
+                <input type="text" id="factorization-custom-wn-input" class="form-control form-control-sm mb-2" placeholder="e.g. 0, n/10, Math.log2(n), s_n(n).real">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="factorization-w0-check">
+                    <label class="form-check-label" for="factorization-w0-check">Set w_n = 0 (exact complex plane)</label>
+                </div>
+                <label>T₀ controls ω = e^(2πi/T₀). Use T₀=10 for mod 10 (golden ratio φ), T₀=6 for mod 6 (√3).</label>
+                <div class="input-group-slider mt-1">
+                    <label for="factorization-to-slider">T₀ (Modulus Period):</label>
+                    <input type="range" class="form-range" id="factorization-to-slider" min="0.01" max="20000000" step="0.01" value="10">
+                    <input type="text" id="factorization-to-input" value="10" placeholder="e.g. 10, phi, pi, sqrt2">
+                </div>
+                <div class="d-flex gap-1 mt-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="factorization-to-phi-btn">φ</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="factorization-to-pi-btn">π</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="factorization-to-sqrt2-btn">√2</button>
+                </div>
+                <div class="mt-1">
+                    <span>Z_n = s(n) = Σ ω^(factor_k). If custom w_n is empty: w_n = 0 (checkbox) or log₂|s(n)|.</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-info mt-2 w-100" id="factorization-tools-button">Factorization Explanation + Export Tools</button>
+            </div>
+        </div>
+</div>
+    <div id="numbering"><label for="indexing">Labels &amp; primes</label><select id="indexing" class="form-select"><option value="n">n · coordinate index</option><option value="legacy">n + 1 · legacy</option></select></div>
+    <div class="divider"></div>
+    <div class="fieldhead"><label for="shape" class="eyebrow">Transforms</label><button id="choose">Choose individually</button></div>
+    <select id="shape" class="form-select"><option value="one">Guide curve · A</option><option value="signs">Flower · 8 signs</option><option value="legacy">Flower · v6 A–H</option><option value="worm">Wormhole · 16</option><option value="all">Atom · all 48</option><option value="custom" disabled>Custom selection</option></select>
+    <div class="divider"></div>
+    <details id="legacy-presets"><summary>Original presets</summary>        <div>
+            <label for="preset-dropdown">Presets:</label>
+            <select id="preset-dropdown" class="form-select"></select>
+        </div>
+</details>
+    <button id="showInfoButton" class="subtle" data-icon="book">Original explanation</button>
+   </section>
+   <section id="symmetry" hidden><h2 id="curveCount">Signed permutations</h2><p>Six coordinate orders with eight sign choices each. Select any subset of the 48 transforms.</p>
+    <div class="gridtwo"><button class="ghost" id="guide">Guide A</button><button class="ghost" id="signs">All 8 signs</button></div>
+            <div id="curve-set-helpers" class="mb-2 mt-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="selectFlowerCurves">Flower</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="selectWormholeCurves">Wormhole</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAtomCurves">Atom (All)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="deselectAllCurves">None</button>
+        </div>
+        <div id="curve-selection-panel"></div>
+
+   </section>
+   <section id="style" hidden><label for="canvasFinish" class="eyebrow">Canvas appearance</label><select class="form-select" id="canvasFinish"><option value="depth">Depth lighting</option><option value="fine">Fine lines</option><option value="classic">Classic</option></select><h2>Color &amp; markers</h2>        <div class="input-group-slider">
+            <label for="mc-color-slider">Color modulus · M꜀</label>
+            <input type="range" class="form-range" id="mc-color-slider" min="1" max="50" step="1">
+            <input type="number" id="mc-color-input" min="1" max="100000" step="1">
+        </div>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="use-special-coloring-check">
+            <label class="form-check-label" for="use-special-coloring-check">Linear color (a·n + b) mod M꜀</label>
+        </div>
+        <div id="special-coloring-inputs" style="display: none; margin-left: 20px;">
+            <div class="input-group input-group-sm mb-1">
+                <span class="input-group-text">a</span>
+                <input type="number" class="form-control" id="color-a-input" value="8" step="1">
+            </div>
+            <div class="input-group input-group-sm mb-1">
+                <span class="input-group-text">b</span>
+                <input type="number" class="form-control" id="color-b-input" value="3" step="1">
+            </div>
+        </div>
+<div class="divider"></div>
+    <h2>Lines &amp; labels</h2>            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="highlight-primes-check">
+                <label class="form-check-label" for="highlight-primes-check">Highlight Primes</label>
+            </div>
+            <div class="mb-2" id="prime-marker-controls" style="display: none; margin-left: 20px;">
+                <label>Prime Marker:</label>
+                <select id="prime-marker-select" class="form-select form-select-sm">
+                    <option value="diamond">Diamond</option>
+                    <option value="circle">Circle</option>
+                    <option value="star">Star</option>
+                </select>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="line-between-dots-check">
+                <label class="form-check-label" for="line-between-dots-check">Lines Between Dots</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="prime-lines-check">
+                <label class="form-check-label" for="prime-lines-check">Lines Between Primes</label>
+            </div>
+            <div id="prime-line-controls" style="display: none; margin-left: 20px;">
+                <div class="input-group-slider mb-2">
+                    <label for="prime-line-width-slider">Prime Line Width:</label>
+                    <input type="range" class="form-range" id="prime-line-width-slider" min="0.1" max="10.0" step="0.1">
+                    <input type="number" id="prime-line-width-input" step="any">
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="prime-lines-color-by-distance-check">
+                    <label class="form-check-label" for="prime-lines-color-by-distance-check">Color by Distance</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="prime-lines-color-by-source-check">
+                    <label class="form-check-label" for="prime-lines-color-by-source-check">Color by Source</label>
+                </div>
+                <div id="prime-source-settings" hidden>
+                    <select id="prime-source-style" class="form-select" aria-label="Prime line source colors">
+                        <option value="point">Match the starting point</option>
+                        <optgroup label="Direction on each line">
+                            <option value="red-blue">Red → Blue</option>
+                            <option value="blue-red">Blue → Red</option>
+                        </optgroup>
+                        <optgroup label="Starting prime modulo 6">
+                            <option value="mod6-rb">1 red · 5 blue</option>
+                            <option value="mod6-br">1 blue · 5 red</option>
+                        </optgroup>
+                    </select>
+                    <div id="prime-source-note" aria-live="polite"></div>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="prime-lines-color-by-angle-check">
+                    <label class="form-check-label" for="prime-lines-color-by-angle-check">Color by Angle (Arg(ΔZ))</label>
+                </div>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="show-all-point-indices-check">
+                <label class="form-check-label" for="show-all-point-indices-check">Show All Point Indices</label>
+            </div>
+             <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="show-prime-indices-check">
+                <label class="form-check-label" for="show-prime-indices-check">Show Only Prime Indices</label>
+            </div>
+             <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="show-index-mod-mc-check">
+                <label class="form-check-label" for="show-index-mod-mc-check">Show Index mod M_c</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="reverse-order-check">
+                <label class="form-check-label" for="reverse-order-check">Reverse the sequence</label>
+            </div>
+             <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="animate-points-check">
+                <label class="form-check-label" for="animate-points-check">Animate Points</label>
+            </div>
+        <div class="input-group-slider" id="animation-fps-controls" style="display:none;">
+            <label for="animation-fps-slider">Animation FPS:</label>
+            <input type="range" class="form-range" id="animation-fps-slider" min="1" max="60" step="1">
+            <input type="number" id="animation-fps-input" min="1" max="60" step="1">
+        </div>
+
+         <div class="input-group-slider">
+            <label for="scatter-size-slider">Scatter Size:</label>
+            <input type="range" class="form-range" id="scatter-size-slider" min="0.1" max="20" step="0.1">
+            <input type="number" id="scatter-size-input" step="any">
+        </div>
+        <div class="input-group-slider">
+            <label for="prime-size-factor-slider">Prime Size Factor:</label>
+            <input type="range" class="form-range" id="prime-size-factor-slider" min="1.0" max="5.0" step="0.1">
+            <input type="number" id="prime-size-factor-input" step="any">
+        </div>
+        <div class="input-group-slider">
+            <label for="line-width-slider">Line Width:</label>
+            <input type="range" class="form-range" id="line-width-slider" min="0.1" max="5.0" step="0.1">
+            <input type="number" id="line-width-input" step="any">
+        </div>
+
+    <div class="divider"></div>
+    <label for="renderer" class="eyebrow">Renderer</label><select id="renderer" class="form-select"><option value="canvas">Interactive 3D · Canvas</option><option value="gl">Plotly · WebGL</option></select>
+   </section>
+  </div>
+  <footer id="footActions"><button id="saveLocal" class="solid" data-icon="bookmark">Save to library</button><button class="ghost" id="project" data-icon="arrow" title="Import, export and send" aria-label="Import, export and send">Files</button></footer>
+ </aside>
+ <section id="stage" aria-label="3D plot and playback">
+  <div id="view">
+   <canvas id="canvas" tabindex="0" aria-label="Interactive projection. Drag to orbit, shift-drag to pan, scroll to zoom. Use arrows to rotate or plus and minus to zoom."></canvas>
+   <div id="plotDiv" hidden></div>
+   <div id="titlebox"><button id="panel" class="square" title="Show controls" aria-label="Show controls" data-icon="sliders"></button><div>
+    <div class="eyebrow" id="plotFamily"></div><h2 id="plotName"></h2><div id="plotStats"></div>
+   </div></div>
+   <div id="camTools">
+    <div class="toolbar"><button id="perspective" data-icon="cube" title="3D view">3D</button><button id="resetViewButton" title="Top view">Top</button></div>
+    <div class="toolbar"><button data-icon="spin" title="Rotate continuously" aria-label="Rotate continuously" id="rotate"></button><button data-icon="camera" title="Download plot PNG" aria-label="Download plot PNG" id="snapshot"></button><button data-icon="expand" title="Focus on plot" aria-label="Focus on plot" id="focus"></button></div>
+   </div>
+   <div id="empty" hidden>No curves selected. <button id="showGuide">Show guide A</button></div>
+   <div id="tooltip" hidden></div>
+   <div id="legend"><button data-icon="dot" id="dots" title="Connect successive points">Connect</button><button id="primes" data-icon="diamond">Primes</button><button id="links" data-icon="line">Prime lines</button><button id="showNumbers" data-icon="hash" title="Last 48 primes" aria-label="Last 48 primes"></button></div>
+   <div id="primewrap" hidden>        <div id="prime-table-overlay" style="position: absolute; top: 10px; right: 10px; background-color: #22252a !important; border: 1px solid #454545; border-radius: 5px; padding: 5px; display: none; font-size: 0.8rem; font-family: monospace; z-index: 1000; pointer-events: none; color: #ffffff !important;">
+            <h6 style="margin: 0; text-align: center; color: #00bc8c; font-size: 0.9rem;">Last 48 Primes</h6>
+            <table class="table table-sm table-borderless mb-0" style="background-color: transparent !important; color: #ffffff !important;">
+                <tbody id="prime-table-body"></tbody>
+            </table>
+        </div>
+</div>
+   <canvas id="axes" width="140" height="140" aria-hidden="true"></canvas>
+   <div id="hint">Drag to orbit <span>·</span> Scroll to zoom</div>
+  </div>
+  <div id="transport">
+   <button id="restart" class="square" data-icon="restart" title="First point" aria-label="First point"></button>
+   <button id="prev" class="square" title="Step back" aria-label="Step back" data-icon="prev"></button>
+   <button id="play" data-icon="play" title="Play sequence" aria-label="Play sequence"></button>
+   <button id="next" class="square" title="Step forward" aria-label="Step forward" data-icon="next"></button>
+   <input type="range" id="scrub" min="1" max="39" value="39" aria-label="Sequence progress">
+   <output id="progress"></output>
+   <select id="speed" aria-label="Animation speed"><option value="1">1 fps</option><option value="3">3 fps</option><option value="6">6 fps</option><option value="12">12 fps</option><option value="24">24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select>
+   <button class="square" data-icon="loop" id="loop" title="Repeat sequence" aria-label="Repeat sequence"></button>
+  </div>
+  <div id="strip"><div class="sectionline"><span class="eyebrow">Explore examples</span><button id="allViews" data-icon="folder">Saved views</button></div><div id="examples"></div></div>
+ </section>
+</main>
+<dialog id="dialog"><div class="dialogtop"><div><span class="eyebrow" id="kicker"></span><h2 id="dialogTitle"></h2></div><button id="close" class="square" aria-label="Close" data-icon="close"></button></div><div id="inside"></div></dialog>
+<div id="files" hidden>
+ <div id="fileActions">
+ <h3>Open a view</h3><button id="loadViewButton" data-icon="folder">Import JSON</button><input type="file" id="loadViewFileInput" accept=".json" hidden>
+ <h3>Export the current view</h3>
+ <button id="json" data-icon="download">Download v6 JSON with coordinates</button>
+ <button id="saveViewButton" data-icon="folder">Save v6 to a dated folder</button>
+ <button data-icon="camera" id="filePng">Download PNG</button>
+ <h3>Use this sequence</h3>
+ <button id="live2" data-icon="grid">Seed Life 2D from this frame</button>
+ <button id="live3" data-icon="cube">Seed Life 3D from this frame</button>
+ <button id="exportLife3dTopBtn" data-icon="cube">Export voxels for Life 3D</button>
+ <button id="sendToMidiTopBtn" data-icon="music">Send sequence to MIDI Playground</button>
+ <button id="factorTools" data-icon="book">Factorization tools · CSV, GIF &amp; ZIP</button>
+ </div>
+</div>
+<div id="toast" role="status" hidden></div>
+    <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+<div class="modal-dialog modal-fullscreen">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="infoModalLabel">Question Explanation</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="infoModalBody"></div>
+    </div>
+</div>
+    </div>
+
+    <div class="modal fade" id="factorizationToolsModal" tabindex="-1" aria-labelledby="factorizationToolsModalLabel" aria-hidden="true">
+<div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="factorizationToolsModalLabel">Factorization in 2D: Explanation + Export Tools</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <!-- ── Notation explanation (hardcoded, always visible) ── -->
+            <div id="factorization-notation-content" style="margin-bottom: 1rem;">
+                <h6 style="color:#00bc8c;">Notation &amp; What We Are Plotting</h6>
+                <div style="max-height: 55vh; overflow-y: auto; border: 1px solid #454545; border-radius: 0.25rem; padding: 1rem; font-size: 0.92rem; line-height: 1.6;">
+
+                    <p>Every integer $n \geq 2$ has a unique factorization into prime powers. We write it keeping track of the <strong>distinct</strong> primes and their exponents:</p>
+                    $$n = \prod_{k=1}^{m_n} d_k^{e_k}$$
+                    <table class="table table-sm table-dark table-bordered" style="font-size:0.85rem;">
+                        <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                            <tr><td>$d_k$</td><td>Distinct prime factors of $n$, sorted ascending</td></tr>
+                            <tr><td>$e_k$</td><td>Exponent of $d_k$ in the factorization</td></tr>
+                            <tr><td>$m_n$</td><td>Number of <em>distinct</em> prime factors — little omega $\omega(n)$</td></tr>
+                            <tr><td>$M_n = \displaystyle\sum e_k$</td><td>Total prime factors counting multiplicity — big omega $\Omega(n)$</td></tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Example — $n = 60 = 2^2 \cdot 3^1 \cdot 5^1$:</strong> $\{d_k\}=\{2,3,5\}$, $\{e_k\}=\{2,1,1\}$, $m_{60}=3$, $M_{60}=4$.</p>
+
+                    <hr style="border-color:#454545;">
+                    <p>We pick a period $T_o \in \mathbb{Q}$ and define the primitive phase unit:</p>
+                    $$\omega = e^{2\pi i / T_o}$$
+                    <p>Each prime factor $d_k$ is mapped to a direction on the unit circle via $\omega^{d_k}$. Only $d_k \bmod T_o$ matters for the angle, so small integer $T_o$ collapses many primes to the same few directions.</p>
+
+                    <hr style="border-color:#454545;">
+                    <h6 style="color:#00d2ac;">The three sequences</h6>
+                    <table class="table table-sm table-dark table-bordered" style="font-size:0.85rem;">
+                        <thead><tr><th>Sequence</th><th>Definition</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>$s_n$</td>
+                                <td>$\displaystyle\sum_{k=1}^{m_n} e_k\, \omega^{d_k}$</td>
+                                <td>Each prime $d_k$ contributes once <em>per multiplicity</em> — if $d_k$ appears $e_k$ times it adds $e_k$ copies of $\omega^{d_k}$</td>
+                            </tr>
+                            <tr>
+                                <td>$\dot{s}_n$</td>
+                                <td>$\displaystyle\sum_{k=1}^{m_n} \omega^{d_k}$</td>
+                                <td>Each <em>distinct</em> prime contributes exactly one unit vector, regardless of how many times it appears</td>
+                            </tr>
+                            <tr>
+                                <td>$\ddot{s}_n$</td>
+                                <td>$\displaystyle\sum_{k=1}^{m_n} \omega^{d_k^{e_k}}$</td>
+                                <td>Each distinct prime contributes one unit vector at angle index $d_k^{e_k}$ — encoding both the prime and its exponent together</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Example — $n = 60$:</strong></p>
+                    $$s_{60} = 2\,\omega^{2} + \omega^3 + \omega^5 \qquad \dot{s}_{60} = \omega^2 + \omega^3 + \omega^5 \qquad \ddot{s}_{60} = \omega^{4} + \omega^3 + \omega^5$$
+                    <p><strong>Primes are always unit vectors:</strong> for any prime $p$, $s_p = \dot{s}_p = \omega^p$, so $|s_p|=1$. All primes land on the unit circle — they are sieved out naturally by their modulus.</p>
+
+                    <hr style="border-color:#454545;">
+                    <h6 style="color:#00d2ac;">The 2D scatter plot</h6>
+                    <p>Each $n$ is placed at $\bigl(\operatorname{Re}(s_n),\, \operatorname{Im}(s_n)\bigr)$. Color encodes $n \bmod M_c$.</p>
+                    <p><strong>$T_o = 10$</strong> — only the last decimal digit of $p$ matters. Primes (except 2 and 5) end in 1, 3, 7, 9. The geometry is shaped by the golden ratio $\varphi = \frac{1+\sqrt{5}}{2}$, since $\cos(36°) = \varphi/2$.</p>
+                    <p><strong>$T_o = 6$</strong> — primes (except 2 and 3) are always $\equiv 1$ or $5 \pmod{6}$, landing at $\pm 60°$. The geometry is hexagonal, shaped by $\sqrt{3}$.</p>
+                    <p>For large $T_o$ the angles spread continuously and the scatter becomes a dense cloud rather than a discrete lattice.</p>
+
+                    <hr style="border-color:#454545;">
+                    <h6 style="color:#00d2ac;">The 3D plot — choosing the $z$-axis</h6>
+                    <p>A third coordinate $w_n$ lifts each point out of the plane. Natural choices:</p>
+                    <table class="table table-sm table-dark table-bordered" style="font-size:0.85rem;">
+                        <thead><tr><th>$w_n$</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                            <tr><td>$w_n = n$</td><td>The "time" axis — how the pattern grows as we count</td></tr>
+                            <tr><td>$w_n = M_n$</td><td>The "mass" axis — total prime factors with multiplicity</td></tr>
+                            <tr><td>$w_n = m_n$</td><td>The "diversity" axis — number of distinct prime factors</td></tr>
+                        </tbody>
+                    </table>
+
+                    <hr style="border-color:#454545;">
+                    <h6 style="color:#00d2ac;">The coupon-collector question</h6>
+                    <p>As we count $n = 2, 3, \ldots, N$, how many <strong>distinct</strong> positions in the complex plane do we visit? Imagine drawing numbers out of a box: before factorizing $n$ we ask — will it land on a position we have already seen, or will it need a new one? The <strong>occupancy probability</strong> tracks, as a running fraction, what proportion of all $n$ so far landed on a previously visited position.</p>
+                    <ul style="font-size:0.85rem;">
+                        <li>Small integer $T_o$: few possible angles → positions reused very quickly.</li>
+                        <li>Large or irrational $T_o$: new positions keep appearing for longer before repetitions dominate.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <h6>Mod 6 &amp; Mod 10 Analysis <small class="text-muted" style="font-size:0.75rem;">(loads counting_and_geometry.md)</small></h6>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mb-2" id="factorization-refresh-explanation-btn">Load / Reload Analysis</button>
+                    <div id="factorization-md-content" style="max-height: 45vh; overflow-y: auto; border: 1px solid #454545; border-radius: 0.25rem; padding: 0.75rem;"></div>
+                </div>
+                <div class="col-lg-6">
+                    <h6>First 36 values of s_n (current T₀)</h6>
+                    <div id="factorization-sn-table" style="max-height: 45vh; overflow-y: auto; border: 1px solid #454545; border-radius: 0.25rem; padding: 0.75rem;"></div>
+                </div>
+            </div>
+            <hr>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label for="factorization-export-start-input">Start n</label>
+                    <input type="number" id="factorization-export-start-input" class="form-control form-control-sm" min="1" step="1" value="1">
+                </div>
+                <div class="col-md-2">
+                    <label for="factorization-export-end-input">End n</label>
+                    <input type="number" id="factorization-export-end-input" class="form-control form-control-sm" min="1" step="1" value="1000">
+                </div>
+                <div class="col-md-2">
+                    <label for="factorization-export-frame-step-input">Frame step</label>
+                    <input type="number" id="factorization-export-frame-step-input" class="form-control form-control-sm" min="1" step="1" value="1">
+                </div>
+                <div class="col-md-2">
+                    <label for="factorization-export-fps-input">Animation FPS</label>
+                    <input type="number" id="factorization-export-fps-input" class="form-control form-control-sm" min="1" max="60" step="1" value="12">
+                </div>
+                <div class="col-md-4 d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-success" id="factorization-download-csv-btn">Download CSV</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="factorization-download-image-btn">Download Image</button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" id="factorization-download-gif-btn">Download GIF</button>
+                    <button type="button" class="btn btn-sm btn-outline-info" id="factorization-download-zip-btn">Download ZIP Frames</button>
+                    <button type="button" class="btn btn-sm" id="factorization-export-life3d-btn" style="color:#4ed5a3;border:1px solid #4ed5a3;background:transparent;font-weight:600;" title="Export current 3D plot points as JSON for the Game of Life 3D tab">⬢ Send to Life 3D (JSON)</button>
+                </div>
+            </div>
+            <div id="factorization-export-status" class="mt-2" style="font-size: 0.9rem; color: #00bc8c;"></div>
+        </div>
+    </div>
+</div>
+    </div>
+
+<script src="tau/vendor/bootstrap.bundle.min.js"></script>
+<script src="tau/vendor/katex.min.js"></script>
+<script src="tau/vendor/auto-render.min.js"></script>
+<script src="tau/vendor/marked.min.js"></script>
+<script src="tau/vendor/jszip.min.js"></script>
+<script src="tau/vendor/FileSaver.min.js"></script>
+<script src="tau/vendor/gif.js"></script>
+<script src="tau/math.js"></script><script src="tau/formulas.js"></script>
+<script src="tau/library.js"></script>
+<script src="tau/engine.js"></script>
+<script src="tau/scene.js"></script>
+<script src="tau/explorer.js"></script>
+<script src="tau/catalog.js"></script>
+<script src="tau/studies.js"></script>
+<script src="tau/plates.js"></script>
+<script src="tau/periodic.js"></script>
+<script src="tau/figures.js"></script>
+<script src="tau/charts.js"></script>
+<script src="tau/mse.js"></script>
+<script src="tau/walk.js"></script>
+</body></html>
