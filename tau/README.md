@@ -1,6 +1,6 @@
 # Tau · Desktop edition
 
-Open the parent folder’s CurveExplorer.html in a modern browser. The lab runs offline. Choose Periodic table, MSE studies, Big Drum, Factorization, Life 2D, Life 3D, MIDI Playground or Math Docs from the navigation. Narrow layouts let the navigation scroll horizontally.
+Open the parent folder’s CurveExplorer.html in a modern browser. The lab runs offline. Choose Nested Universe, Periodic table, MSE studies, Big Drum, Factorization, Life 2D, Life 3D, MIDI Playground or Math Docs from the navigation. Narrow layouts let the navigation scroll horizontally.
 
 ## Where to begin
 
@@ -13,6 +13,24 @@ Open the parent folder’s CurveExplorer.html in a modern browser. The lab runs 
 - **Shape presets** provide eight alternative seeds. Select a thumbnail, change grid, width and size, then choose Load seed. Save a named local preset or export a JSON file. Use Cubes, Points or Classic and Fit live. Above 42,000 live cells, the cube renderer uses fast marks.
 - **Display** offers depth lighting, fine lines and the original appearance for canvas. View style is local to the current session.
 - **Library** retains the earlier Atlas and all 98 saved configurations. Download your own recipes to keep copies independent of browser storage.
+
+## Nested Universe
+
+Open **NestedUniverse.html** in the top folder or use **Nested Universe** next to Explorer. The address `CurveExplorer.html#nested` opens the same experiment. Big Drum chapter 5 links here too. Returning to Explorer leaves its current experiment intact.
+
+- **Atom rhythm** sets the inner period $T_0$. **Center rhythm** sets the period $T_c$ of the gold centers. Each takes a number of beats per revolution. Drag either slider, type the period or select a preset. The $\varphi$ buttons use the golden ratio directly at browser precision. A typed decimal remains a decimal.
+- **Beats/s** sets the rate of each event clock. The two buttons under the drawing hold one clock at a time. The large Pause button freezes the entire frame, including the camera. Dragging a timeline during playback holds just that clock. Drag to orbit, use the wheel or pinch to zoom and click the percentage for a whole-scene fit. Camera controls do not change any sample.
+- **Restart** begins at $n=j=1$. The initial preview opens partway into a build. Each clock grows to its selected count and retraces the sequence. Points appear at integer events. Moving lights between beats illustrate the connecting edges. Play and pause use Space when the canvas is focused. The right step button advances enabled clocks one event and pauses. The camera icon exports a PNG.
+- **Compare centers** or `CurveExplorer.html#nested-compare` sets up 39 bounded events, 13 centers, 48 transforms and scale 0.18. The inner period stays at 6. The center period moves from 6 to $\varphi$ over eleven seconds with the camera fixed. This comparison interpolates turns per beat and stops at the endpoint.
+- **Monad** shows the original guide. **Single atom** puts one transformed set at the origin. **Nested** places one copy at each center. The controls also support 8 Flower and 16 Wormhole branches in the original Explorer order. Optional prime links join successive primes of the inner index starting with 2, 3, 5 and 7. Differential hue uses the projected displacement angle in the model's $xy$ plane, while stroke width follows its 3D length.
+
+The construction is experimental geometry. In the bounded case
+$$r(k)=3-\frac{2}{k+1},\qquad A(k,T)=r(k)\big(\cos(2\pi k/T),\sin(2\pi k/T),1\big).$$
+$$C_j=A(j,T_c),\qquad X_{j,n,g}=C_j+\lambda G_g A(n,T_0).$$
+
+The **Equations** panel uses local KaTeX and follows the chosen radius. The stepped rule uses $r_n=0.05\lceil n/M\rceil$ and $w_n=\log_2 r_n$. Unit mode uses $r_n=1$ and $w_n=0$. Both change only the inner sequence. Gold centers always follow the bounded rule.
+
+Changes in this view last for the current page session. Use the camera button for a still. Explorer's stored views and v6 file formats are independent. The browser draws an orthographic projection from 3D world coordinates, reusing one projected atom per frame across all centers. Hold Auto-orbit off for a steady comparison. At dense settings many distinct samples may project to the same pixel.
 
 ## Compatibility
 

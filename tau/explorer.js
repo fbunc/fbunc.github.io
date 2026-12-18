@@ -180,12 +180,13 @@ Object.assign(tau,{
  example(id){const data=examples.find(d=>d.id===id);if(data)this.load(data)},
  tool(key,payload=null){
    if(key!=='explore'&&this.spin)$('rotate').click();
-   const native=['periodic','mse','walk'];
+   const native=['periodic','mse','walk','nested'];
    if(key!=='explore' && !native.includes(key)&&!Object.hasOwn(toolNames,key))return;
    if(key!=='mse')this.mse?.pause();
    if(key!=='walk')this.walk?.pause();
+   if(key!=='nested')this.nested?.pause();
    for(const page of native)$(page).hidden=key!==page;
-   if(!native.includes(key)&&/^(#periodic|#mse|#walk)/.test(location.hash))TauPlots.hash(key);
+   if(!native.includes(key)&&/^(#periodic|#mse|#walk|#nested)/.test(location.hash))TauPlots.hash(key);
    this.close();
    const host=$('tools');
    const show=key==='explore';
@@ -315,7 +316,7 @@ Object.assign(tau,{
    }
    $('canvasFinish').onchange=()=>this.paint();
    this.example('phi-39');
-   const fromHash=()=>{const key=location.hash.slice(1);const route=key.match(/^(periodic|mse|walk)(?:-(.*))?$/);
+   const fromHash=()=>{const key=location.hash.slice(1);const route=key.match(/^(periodic|mse|walk|nested)(?:-(.*))?$/);
      if(route)this.tool(route[1],route[2]);else if(key==='table')this.catalog();else if(key==='explore'||toolNames[key])this.tool(key);else this.example(key)};
    if(location.hash)fromHash();window.addEventListener('hashchange',fromHash)
  }

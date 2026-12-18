@@ -1,0 +1,191 @@
+/* The scene and the controls scroll independently on short screens. */
+@media(min-width:1001px) and (max-width:1410px){
+  #mast{gap:15px;padding-inline:16px}
+  #suite{gap:clamp(10px,1.24vw,18px);font-size:12px}
+}
+#nested{
+  --a:#83dffc;--c:#ffc877;--muted:#a0abb8;
+  grid-template-columns:clamp(320px,25vw,370px) minmax(0,1fr);
+  background:#000;isolation:isolate;overflow:hidden;
+}
+#nested p{margin:0;font-size:12px;color:var(--muted);line-height:1.55}
+#nested button{transition:color .16s,background .16s}
+#nested button:focus-visible{outline-offset:0}
+.nu-panel{overflow:auto;background:#121519;border-right:1px solid var(--line);overscroll-behavior:contain}
+.nu-title,.nu-clock,.nu-demo,.nu-geometry{padding:17px 21px;border-bottom:1px solid var(--line)}
+.nu-title{padding-top:24px}
+#nested .nu-title h1{font-size:clamp(24px,1.85vw,30px);margin:4px 0 16px}
+.nu-modes{display:grid;grid-template-columns:.9fr 1.2fr .95fr;padding:3px;background:#080a0d;border:1px solid #262b31;border-radius:10px;margin-bottom:11px}
+.nu-modes button{font-size:12px;height:31px;color:#a8b1bb}
+.nu-modes button[aria-pressed=true]{color:var(--accent);background:#292f33}
+.nu-line,.nu-bar,.nu-tools,.nu-legend,.nu-caption,.nu-playback,.nu-actions,.nu-track,.nu-name,.nu-period,.nu-rate label,.nu-mod,.nu-checks,.nu-checks label{display:flex;align-items:center;gap:9px}
+.nu-line,.nu-bar,.nu-caption,.nu-playback{justify-content:space-between}
+.nu-atom{--tone:var(--a)}
+.nu-center{--tone:var(--c)}
+.nu-clock,.nu-track{--accent:var(--tone)}
+#nested .nu-name{font-weight:630;font-size:15px;color:#e9f0f7;letter-spacing:-.018em}
+.nu-name i,.nu-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tone);box-shadow:0 0 11px color-mix(in srgb,var(--tone) 35%,transparent)}
+.nu-center i{box-shadow:0 0 0 2px #141719,0 0 0 3px var(--tone);width:6px;height:6px;margin-inline:1px}
+#nested .nu-period{color:var(--tone);font-size:15px}
+#nested input[type=number]{text-align:center;font:500 12px var(--mono);padding:4px 6px;width:57px;height:31px}
+#nested .nu-period input{font-size:13px;width:94px;color:var(--tone)}
+#nested .nu-period input:focus{border-color:var(--tone)}
+.nu-period-row{gap:14px;margin-block:10px}
+.nu-presets{display:flex;align-items:center;gap:4px}
+.nu-presets button{width:32px;height:29px;font-size:12.5px;border-radius:6px;color:#c1c9d1;border:1px solid #333940}
+.nu-presets button:first-child{font-size:15px}
+#nested input[type=range]{--fill:0%;width:1px;min-width:0;height:25px}
+.nu-presets button:hover{border-color:var(--tone)}
+.nu-presets button[aria-pressed=true]{color:var(--tone);border-color:color-mix(in srgb,var(--tone) 47%,#111);background:color-mix(in srgb,var(--tone) 10%,#101317)}
+.nu-rate label{gap:7px}
+.nu-demo{display:grid;gap:7px;background:#181a1b}
+#nu-demo{color:#ffe1af;justify-content:flex-start;font-weight:580;padding-block:1px;gap:9px}
+#nu-demo svg{color:var(--c);width:15px}
+#nu-demo:hover{color:#fff}
+#nu-demoHint{color:#b0b5bc;font-size:11.5px;line-height:1.5}
+.nu-geometry{display:grid;gap:13px;border:0;padding-bottom:28px}
+#nested .nu-geometry h2{font-size:16px}
+#nu-math{font-size:12px;color:var(--accent)}
+.nu-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.nu-grid label{display:grid;gap:6px}
+#nested select{font-size:12.5px;height:34px;flex:auto}
+#nu-colorHint{margin-top:-5px!important}
+.nu-checks{gap:11px 16px;flex-wrap:wrap}
+.nu-checks label{gap:6px;cursor:pointer}
+.nu-checks input{height:15px;width:15px;margin:0}
+.nu-work{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden;min-height:0;min-width:0}
+.nu-sky{position:relative;min-height:0;min-width:0}
+#nu-sky{position:absolute;inset:0;width:100%;height:100%}
+.nu-bar{padding:14px 22px;gap:6px;background:linear-gradient(#080b0e,black)}
+.nu-legend{gap:22px;flex-wrap:wrap}
+.nu-legend>span{display:flex;gap:9px;align-items:center;color:var(--tone);white-space:nowrap;line-height:1;font-size:15px}
+.nu-legend output{margin-left:5px;font-size:13px}
+.nu-tools{gap:3px}
+.nu-tools button,.nu-actions button:not(.solid),.nu-track button{min-width:31px;height:32px;flex:none;color:#b2bac3;line-height:1;font-size:12px}
+.nu-tools button:hover,.nu-actions button:not(.solid):hover,.nu-track button:hover{background:#202428;color:white}
+.nu-tools button[aria-pressed=true]{background:#1d2318;color:var(--accent)}
+#nu-spin{padding-inline:10px;margin-right:9px}
+#nu-in,#nu-out{font-size:18px}#nu-zoom{min-width:41px}
+.nu-caption{color:#8f98a2;padding:9px 26px 17px;gap:12px;font-size:12px}
+#nu-formula{font-size:15px;line-height:1.6;color:#d0d6db}
+#nu-formula:hover{color:white}
+#nu-status{font:11.5px var(--mono)}
+.nu-playback{padding:14px 24px;border-top:1px solid var(--line);background:#101317;gap:clamp(12px,2vw,32px)}
+.nu-actions{gap:5px}
+#nu-play{width:90px;height:38px;margin-right:4px}
+.nu-tracks{flex:1;min-width:0;display:grid;gap:2px}
+.nu-track{gap:10px;color:var(--tone)}
+.nu-track button{color:var(--tone)}
+.nu-track button[aria-pressed=true]{background:#292e34}
+.nu-track button svg{width:14px;height:14px}
+#nested .nu-track label{width:48px;font-weight:550;color:var(--tone)}
+.nu-track output{width:68px;text-align:right;font:12px var(--mono);white-space:nowrap}
+#nested.nu-focus{grid-template-columns:minmax(0,1fr)}
+.nu-focus .nu-panel{display:none}
+#nested.nu-focus .nu-work{grid-column:1;grid-row:1/-1}
+@media(max-height:840px) and (min-width:801px){
+ .nu-title,.nu-clock,.nu-demo,.nu-geometry{padding:12px 17px}
+ .nu-geometry{gap:10px}
+ .nu-title p{display:none}
+ #nested .nu-title h1{margin:3px 0 12px;font-size:23px}
+ .nu-modes{margin-bottom:0}
+ .nu-period-row{margin-block:7px}
+ .nu-playback{padding-block:9px}
+ .nu-caption{padding-bottom:12px}
+}
+@media(max-width:1090px){
+ .nu-title,.nu-clock,.nu-demo,.nu-geometry{padding-inline:15px}
+ .nu-tools button{min-width:28px}
+ .nu-playback,.nu-bar,.nu-caption{padding-inline:14px}
+ .nu-caption #nu-status{font-size:10px}
+ #nu-spin span{display:none}
+ #nu-spin{padding-inline:7px;margin:0}
+ .nu-legend{gap:14px}
+ .nu-legend>span{font-size:13px}
+ .nu-playback{gap:12px}
+ .nu-actions{gap:0}
+ #nu-play{width:76px}
+ .nu-track{gap:4px}
+}
+@media(max-width:800px){
+ #nested{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,55%) minmax(0,1fr)}
+ #nested.nu-focus{grid-template-rows:minmax(0,1fr)}
+ .nu-work{grid-row:1}
+ .nu-panel{grid-row:2;border-right:0;border-top:1px solid #323842}
+ .nu-bar{padding:6px 10px}
+ .nu-legend{gap:7px 15px}
+ .nu-tools{gap:1px}
+ .nu-tools button{min-width:27px}
+ .nu-legend>span{font-size:12px;gap:7px}
+ .nu-title{padding-block:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #nested .nu-title h1{font-size:17px;margin:0}
+ .nu-title p,.nu-title .eyebrow{display:none}
+ .nu-modes{margin:0;flex:1;max-width:300px}
+ .nu-modes button{font-size:11.5px;height:29px}
+ .nu-clock,.nu-demo{padding-block:12px}
+ .nu-period-row{margin-block:7px}
+ .nu-playback{padding:6px 12px;gap:8px}
+ .nu-caption{padding:1px 13px 6px}
+ #nu-formula{font-size:12px}
+ #nu-status{display:none}
+ .nu-tracks{gap:0}
+ .nu-track output{font-size:10px;width:54px}
+ #nested .nu-track label{width:41px;font-size:11px}
+ .nu-track button{min-width:26px;height:31px}
+}
+@media(max-width:555px){
+ .nu-bar{gap:3px}
+ .nu-legend{display:grid;gap:2px}
+ .nu-legend output{font-size:11px;margin-left:2px}
+ .nu-caption{justify-content:center}
+ #nu-zoom{min-width:35px;font-size:11px}
+ .nu-actions{display:grid;grid-template-columns:1fr 1fr;column-gap:0}
+ #nu-play{width:76px;grid-column:1/-1;height:29px;margin:0;font-size:11px}
+ .nu-actions button:not(.solid){height:30px}
+ .nu-playback{padding:4px 10px;gap:8px}
+ .nu-title,.nu-clock,.nu-geometry,.nu-demo{padding-inline:13px}
+ .nu-title{padding-block:8px}
+ .nu-title h1{width:85px}
+ #nested .nu-title h1{font-size:15px}
+ .nu-clock{display:grid;grid-template-columns:1fr;gap:6px;padding-block:9px}
+ .nu-period-row{margin:0}
+ .nu-presets button{height:30px;width:36px}
+ .nu-rate label{font-size:11px}
+}
+@media(max-width:365px){
+ #nu-camera{display:none}
+ .nu-title{gap:4px}
+ .nu-title h1{width:72px}
+ .nu-presets button{width:30px}
+ .nu-tools button{min-width:25px}
+ .nu-track output{width:49px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #nested{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:278px minmax(0,1fr)}
+ .nu-panel{grid-row:1;grid-column:1;display:block}
+ .nu-work{grid-row:1;grid-column:2}
+ .nu-title{display:block}
+ .nu-title h1{margin-bottom:7px!important;width:auto}
+ .nu-caption,.nu-legend{display:none}
+ .nu-playback{padding:3px 7px;gap:6px}
+ #nested .nu-track label{display:none}
+ .nu-bar{padding:3px 7px;justify-content:flex-end}
+ .nu-tracks{gap:0}
+ .nu-track button{height:26px}
+ .nu-presets button{width:28px}
+ #nested.nu-focus{grid-template-columns:minmax(0,1fr)}
+}
+.nu-track button{width:85px;justify-content:flex-start;padding-inline:8px;border:1px solid #343941;border-radius:6px;gap:7px}
+.nu-track button svg{stroke-width:2;width:15px;height:15px}
+.nu-track button:hover{border-color:var(--tone)}
+.nu-tracks{gap:5px}
+@media(max-width:800px){
+  .nu-track button{font-size:11px;width:66px;padding-inline:4px;gap:4px}
+  .nu-tracks{gap:3px}
+}
+@media(max-height:570px) and (orientation:landscape) and (max-width:675px){
+  .nu-actions{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  #nu-play{grid-column:1/-1;height:28px}
+  .nu-track button{width:55px;gap:2px;font-size:10px;padding-inline:0}
+  .nu-track output{width:43px;font-size:9px}
+}

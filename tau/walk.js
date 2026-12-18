@@ -95,11 +95,13 @@
     '<h1>'+title+'</h1><section><div class="eyebrow">Tau voice &nbsp; / &nbsp; Fiction</div><blockquote>'+tauVoice+'</blockquote></section>'+
     '<section><div class="eyebrow">Earth voice &nbsp; / &nbsp; Mathematics</div><p>'+earth+'</p>'+TauMath.lines(math)+'</section>'+
     '<p class="task"><strong>'+tool+'</strong><br>'+task+'</p>'+
+    (step===4?'<button class="ghost" id="walkNested">Nested Universe · two rhythms ↗</button>':'')+
     (step===2?'<section><div class="eyebrow">The drum loop · 89 beats</div><div class="walk-turn"><button id="loop13" class="ghost">'+TauMath.html('T_0=13/8')+'</button><button id="gold13" class="ghost">'+TauMath.html('T_0=\\varphi')+'</button></div><p>Count a hit when the hand completes a lap. Both rhythms agree for the first 33 beats. At beat 34 the golden hand crosses first.</p></section>':'')+
     '<div class="walk-turn"><button id="walkBack" '+(!step?'disabled':'')+'>← Back</button><button id="walkReplay" class="ghost">Reset scene</button><button id="walkNext" class="solid">'+(step===chapters.length-1?'Restart':'Next')+' →</button></div>'+
     '<label>Try one of the 98 saved views<select id="walkView"><option value="">Choose an experiment…</option>'+TAU_DATA.views.map((row,k)=>'<option value="'+k+'">'+(k+1)+' · '+escapeHTML(TauMath.compact(recordTitle(row)))+'</option>').join('')+'</select></label>'+
     '<div class="walk-turn"><button id="walkGallery">Browse library</button><button id="walkSource">Read the story ↗</button></div><small>Adapted from the Big Drum essay and Tau manuscript. This session has its own playground. Download a recipe or save to the library to keep changes.</small>';
    for(const el of panel.querySelectorAll('[data-beat]'))el.onclick=()=>chapter(+el.dataset.beat);
+   if(step===4)$('walkNested').onclick=()=>tau.tool('nested');
    if(step===2)for(const [id,kind] of [['loop13','loop'],['gold13','gold']])$(id).onclick=()=>{action=kind;send(action)};
    $('walkMenu').onchange=e=>chapter(+e.target.value);
    $('walkBack').onclick=()=>chapter(step-1);$('walkNext').onclick=()=>chapter((step+1)%chapters.length);
